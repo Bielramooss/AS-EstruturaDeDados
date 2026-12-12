@@ -109,24 +109,26 @@ public class SistemaCartas {
     }
 
     // Executa uma carta específica durante os testes
-    public void executarCartaManual(Jogador jogador, Tabuleiro tabuleiro, String descricao) {
+    public int executarCartaManual(Jogador jogador, Tabuleiro tabuleiro, String descricao) {
 
         if (jogador == null || tabuleiro == null || !jogador.isAtivo()) {
-            return;
+            return 0;
         }
 
         Carta carta = baralho.comprarCartaManual(descricao);
 
         if (carta == null) {
-            return;
+            return 0;
         }
 
         aplicarEfeitoFinanceiro(jogador, carta);
 
+        int movimento = carta.getMovimento();
         if (jogador.isAtivo()) {
             aplicarEfeitoMovimento(jogador, carta, tabuleiro);
         }
 
         baralho.descartarCarta(carta);
+        return movimento;
     }
 }
