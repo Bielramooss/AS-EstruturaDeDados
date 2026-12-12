@@ -355,7 +355,7 @@ public class SistemaPartida {
             System.out.println("4 - Encerrar partida");
             System.out.print("Escolha uma opção: ");
 
-            opcao = scanner.nextInt();
+            opcao = lerInteiro("Digite um número válido: ");
 
             switch (opcao) {
                 case 1:
@@ -392,6 +392,17 @@ public class SistemaPartida {
     }
 
 
+    // Lê uma opção numérica sem encerrar o programa quando a entrada é inválida.
+    private int lerInteiro(String mensagemErro) {
+        while (!scanner.hasNextInt()) {
+            System.out.print(mensagemErro);
+            scanner.nextLine();
+        }
+        int valor = scanner.nextInt();
+        scanner.nextLine();
+        return valor;
+    }
+
     private void executarEfeitoClube(Jogador jogador, Clube clube) {
 
         if (clube == null || jogador == null || !jogador.isAtivo()) {
@@ -415,7 +426,7 @@ public class SistemaPartida {
             System.out.println("2 - Não");
             System.out.print("Escolha: ");
 
-            int opcao = scanner.nextInt();
+            int opcao = lerInteiro("Digite 1 para comprar ou 2 para não comprar: ");
 
             if (opcao == 1) {
                 sistemaClubes.comprarClube(jogador, clube);
