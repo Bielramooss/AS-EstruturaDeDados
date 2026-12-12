@@ -8,7 +8,7 @@ Projeto individual desenvolvido em Java para a disciplina de Estrutura de Dados 
 2. Verifique se o projeto está configurado com JDK 17 ou superior.
 3. Abra `src/br/com/futebolmanager/Main.java`.
 4. Execute a classe `Main`.
-5. O programa apresenta demonstrações das estruturas e dos sistemas e, em seguida, inicia uma partida com dois jogadores e dez clubes cadastrados.
+5. O programa apresenta demonstrações das estruturas e dos sistemas, solicita a configuração dos dados e inicia uma partida com dois jogadores e dez clubes cadastrados.
 
 ## Regras e parâmetros principais
 
@@ -18,6 +18,14 @@ Projeto individual desenvolvido em Java para a disciplina de Estrutura de Dados 
 - Patrocínio de R$ 100.000 ao completar uma volta, conforme as regras de movimentação.
 - Limite de 60 rodadas.
 - Histórico limitado aos 10 registros mais recentes.
+
+## Modos de partida e testes
+
+- **Modo normal:** dados aleatórios e decisão manual de compra de clubes.
+- **Modo automático:** o computador compra um clube somente quando o saldo restante após a compra for superior a R$ 100.000 (10% do saldo inicial).
+- **Modo teste:** permite informar os dois dados em cada turno e escolher uma carta disponível quando o jogador cair em Sorte ou Revés.
+- **Semente dos dados:** antes da partida, é possível informar uma semente numérica para repetir sequências de lançamentos em testes. A opção aleatória mantém o comportamento normal.
+- O cadastro inicial de demonstração carrega dois jogadores e dez clubes, atendendo ao mínimo necessário para iniciar.
 
 ## Estruturas de dados
 
