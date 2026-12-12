@@ -244,15 +244,14 @@ public class SistemaPartida {
 
         movimentacao.avancar(jogador, resultado);
 
-        Casa destino = obterCasaAtual(jogador);
-
-        String nomeDestino = destino != null
-                ? destino.getNome()
-                : "Desconhecido";
-
         double saldoAntes = jogador.getSaldo();
 
         String efeito = executarEfeitoCasa(jogador);
+
+        Casa destinoFinal = obterCasaAtual(jogador);
+        String nomeDestino = destinoFinal != null
+                ? destinoFinal.getNome()
+                : "Desconhecido";
 
         double saldoDepois = jogador.getSaldo();
 
