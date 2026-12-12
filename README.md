@@ -27,6 +27,16 @@ Projeto individual desenvolvido em Java para a disciplina de Estrutura de Dados 
 - **Semente dos dados:** antes da partida, é possível informar uma semente numérica para repetir sequências de lançamentos em testes. A opção aleatória mantém o comportamento normal.
 - O cadastro inicial de demonstração carrega dois jogadores e dez clubes, atendendo ao mínimo necessário para iniciar.
 
+## Validação realizada
+
+- Execução pelo IntelliJ IDEA concluída sem erros, com `exit code 0`.
+- Demonstrações das estruturas e dos sistemas executadas na inicialização.
+- Modo de teste validado com semente numérica e lançamento manual dos dados.
+- Seleção manual da carta **Retroceda uma casa**, com movimentação para a casa Flamengo.
+- Histórico conferido: registrou a descrição da carta, o valor, o movimento e o destino final do jogador.
+
+Esses testes registram os cenários efetivamente executados; não representam uma garantia de que todas as combinações possíveis do jogo foram testadas.
+
 ## Estruturas de dados
 
 - **Lista duplamente encadeada circular:** utilizada para representar o tabuleiro.
@@ -52,4 +62,4 @@ Esta entrega implementa o escopo individual do trabalho. Funcionalidades exclusi
 
 ## Uso de ferramentas de IA
 
-Ferramentas de IA foram utilizadas como apoio para revisar trechos de código, identificar possíveis problemas, esclarecer conceitos de Java e auxiliar na documentação. A implementação, integração e validação final do projeto devem ser conferidas pelo acadêmico no ambiente IntelliJ IDEA.
+Ferramentas de IA foram utilizadas como apoio para revisar trechos de código, identificar possíveis problemas, esclarecer conceitos de Java e auxiliar na documentação. A implementação e a integração foram conferidas pelo acadêmico no IntelliJ IDEA, com os cenários de validação descritos acima.
