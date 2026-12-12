@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class SistemaPartida {
 
-    private Scanner scanner = new Scanner(System.in);
+    private Scanner scanner;
 
     private GerenciadorCadastro gerenciador;
     private Tabuleiro tabuleiro;
@@ -19,10 +19,20 @@ public class SistemaPartida {
 
     private int indiceJogadorAtual;
     private boolean partidaIniciada;
+    private boolean modoAutomatico;
+    private boolean modoTeste;
 
     public SistemaPartida(GerenciadorCadastro gerenciador, Tabuleiro tabuleiro, Dados dados, Movimentacao movimentacao,
                           SistemaClubes sistemaClubes, SistemaCartas sistemaCartas, FilaHistorico historico) {
+        this(gerenciador, tabuleiro, dados, movimentacao, sistemaClubes,
+                sistemaCartas, historico, new Scanner(System.in));
+    }
 
+    public SistemaPartida(GerenciadorCadastro gerenciador, Tabuleiro tabuleiro, Dados dados, Movimentacao movimentacao,
+                          SistemaClubes sistemaClubes, SistemaCartas sistemaCartas, FilaHistorico historico,
+                          Scanner scanner) {
+
+        this.scanner = scanner;
         this.gerenciador = gerenciador;
         this.tabuleiro = tabuleiro;
         this.dados = dados;
@@ -79,7 +89,7 @@ public class SistemaPartida {
 
         // A partida termina após todos jogarem a última rodada
         return rodadaAtual >= LIMITE_RODADAS
-                && indiceJogadorAtual == 0;
+                && indiceJogadorAtual >= gerenciador.getJogadores().size();
     }
 
 
@@ -102,9 +112,23 @@ public class SistemaPartida {
 
         if (casa.getClube() != null) {
 
-            executarEfeitoClube(jogador, casa.getClube());
+            Clube clube = casa.getClube();
+            boolean estavaDisponivel = clube.estaDisponivel();
+            double saldoAntes = jogador.getSaldo();
 
-            return "Casa de clube: " + casa.getClube().getNome();
+            executarEfeitoClube(jogador, clube);
+
+            if (estavaDisponivel && clube.getProprietario() == jogador) {
+                return "Comprou o clube " + clube.getNome() + ".";
+            }
+            if (!estavaDisponivel && clube.getProprietario() != jogador
+                    && jogador.getSaldo() < saldoAntes) {
+                return "Pagou taxa de mando no clube " + clube.getNome() + ".";
+            }
+            if (clube.getProprietario() == jogador) {
+                return "Visitou o próprio clube " + clube.getNome() + ".";
+            }
+            return "Visitou o clube " + clube.getNome() + " e não realizou compra.";
 
         } else {
 
@@ -116,14 +140,36 @@ public class SistemaPartida {
 
                 case "Sorte ou Revés":
 
-                    int movimentoCarta =
-                            sistemaCartas.executarCarta(jogador, tabuleiro);
+                    int movimentoCarta;
+                    if (modoTeste) {
+                        ArrayList<String> cartas = sistemaCartas.listarCartasDisponiveis();
+                        if (cartas.isEmpty()) {
+                            System.out.println("Não há cartas disponíveis.");
+                            return "Não havia cartas disponíveis.";
+                        }
+                        System.out.println("Escolha uma carta para o teste:");
+                        for (int i = 0; i < cartas.size(); i++) {
+                            System.out.println((i + 1) + " - " + cartas.get(i));
+                        }
+                        int escolha = lerValorEntre("Número da carta: ", 1, cartas.size());
+                        movimentoCarta = sistemaCartas.executarCartaManual(
+                                jogador, tabuleiro, cartas.get(escolha - 1));
+                    } else {
+                        movimentoCarta = sistemaCartas.executarCarta(jogador, tabuleiro);
+                    }
+
+                    Carta cartaExecutada = sistemaCartas.getUltimaCartaExecutada();
+                    if (cartaExecutada == null) {
+                        return "Não foi possível comprar uma carta.";
+                    }
 
                     if (jogador.isAtivo() && movimentoCarta != 0) {
                         executarEfeitoCasaSemCarta(jogador);
                     }
 
-                    return "Comprou uma carta de Sorte ou Revés.";
+                    return "Carta: " + cartaExecutada.getDescricao()
+                            + " (valor: R$ " + cartaExecutada.getValor()
+                            + ", movimento: " + cartaExecutada.getMovimento() + " casas).";
 
                 case "Folha Salarial":
                     sistemaClubes.pagarFolhaSalarial(jogador);
@@ -192,22 +238,27 @@ public class SistemaPartida {
         System.out.println("Saldo: R$ " + jogador.getSaldo());
         System.out.println("================================");
 
+        if (modoTeste) {
+            int dado1 = lerValorEntre("Informe o valor do dado 1 (1 a 6): ", 1, 6);
+            int dado2 = lerValorEntre("Informe o valor do dado 2 (1 a 6): ", 1, 6);
+            dados.definirResultadoManual(dado1, dado2);
+        }
+
         int resultado = dados.lancarDados();
 
         System.out.println(jogador.getNome()
                 + " avançou " + resultado + " casas.");
 
-        movimentacao.avancar(jogador, resultado);
-
-        Casa destino = obterCasaAtual(jogador);
-
-        String nomeDestino = destino != null
-                ? destino.getNome()
-                : "Desconhecido";
-
         double saldoAntes = jogador.getSaldo();
 
+        movimentacao.avancar(jogador, resultado);
+
         String efeito = executarEfeitoCasa(jogador);
+
+        Casa destinoFinal = obterCasaAtual(jogador);
+        String nomeDestino = destinoFinal != null
+                ? destinoFinal.getNome()
+                : "Desconhecido";
 
         double saldoDepois = jogador.getSaldo();
 
@@ -336,6 +387,7 @@ public class SistemaPartida {
             return;
         }
 
+        configurarModoPartida();
         posicionarJogadores();
         partidaIniciada = true;
 
@@ -355,7 +407,7 @@ public class SistemaPartida {
             System.out.println("4 - Encerrar partida");
             System.out.print("Escolha uma opção: ");
 
-            opcao = scanner.nextInt();
+            opcao = lerInteiro("Digite um número válido: ");
 
             switch (opcao) {
                 case 1:
@@ -392,6 +444,46 @@ public class SistemaPartida {
     }
 
 
+    // Lê uma opção numérica sem encerrar o programa quando a entrada é inválida.
+    private int lerInteiro(String mensagemErro) {
+        while (!scanner.hasNextInt()) {
+            System.out.print(mensagemErro);
+            scanner.nextLine();
+        }
+        int valor = scanner.nextInt();
+        scanner.nextLine();
+        return valor;
+    }
+
+    private int lerValorEntre(String mensagem, int minimo, int maximo) {
+        int valor;
+        do {
+            System.out.print(mensagem);
+            valor = lerInteiro("Digite um número entre " + minimo + " e " + maximo + ": ");
+            if (valor < minimo || valor > maximo) {
+                System.out.println("Valor fora do intervalo permitido.");
+            }
+        } while (valor < minimo || valor > maximo);
+        return valor;
+    }
+
+    private void configurarModoPartida() {
+        System.out.println("\n===== CONFIGURAÇÃO DA PARTIDA =====");
+        System.out.println("1 - Modo normal (decisões manuais e dados aleatórios)");
+        System.out.println("2 - Modo automático (computador decide compras)");
+        System.out.println("3 - Modo teste (informar manualmente os dados)");
+        int opcao = lerValorEntre("Escolha o modo: ", 1, 3);
+        modoAutomatico = opcao == 2;
+        modoTeste = opcao == 3;
+        if (modoAutomatico) {
+            System.out.println("Modo automático ativado.");
+        } else if (modoTeste) {
+            System.out.println("Modo teste ativado. Os dados serão informados a cada turno.");
+        } else {
+            System.out.println("Modo normal ativado.");
+        }
+    }
+
     private void executarEfeitoClube(Jogador jogador, Clube clube) {
 
         if (clube == null || jogador == null || !jogador.isAtivo()) {
@@ -410,14 +502,21 @@ public class SistemaPartida {
                 return;
             }
 
-            System.out.println("Deseja comprar este clube?");
-            System.out.println("1 - Sim");
-            System.out.println("2 - Não");
-            System.out.print("Escolha: ");
+            boolean comprar;
+            if (modoAutomatico) {
+                double saldoAposCompra = jogador.getSaldo() - clube.getValorAquisicao();
+                comprar = saldoAposCompra > 100000;
+                System.out.println("Decisão automática: "
+                        + (comprar ? "comprar" : "não comprar") + ".");
+            } else {
+                System.out.println("Deseja comprar este clube?");
+                System.out.println("1 - Sim");
+                System.out.println("2 - Não");
+                System.out.print("Escolha: ");
+                comprar = lerValorEntre("Digite 1 para comprar ou 2 para não comprar: ", 1, 2) == 1;
+            }
 
-            int opcao = scanner.nextInt();
-
-            if (opcao == 1) {
+            if (comprar) {
                 sistemaClubes.comprarClube(jogador, clube);
             } else {
                 System.out.println("Você decidiu não comprar o clube.");

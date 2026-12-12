@@ -4,11 +4,16 @@ public class SistemaCartas {
 
     private Baralho baralho;
     private Movimentacao movimentacao;
+    private Carta ultimaCartaExecutada;
 
     // Construtor
     public SistemaCartas(Baralho baralho, Movimentacao movimentacao) {
         this.baralho = baralho;
         this.movimentacao = movimentacao;
+    }
+
+    public Carta getUltimaCartaExecutada() {
+        return ultimaCartaExecutada;
     }
 
     // Compra e exibe uma carta
@@ -81,8 +86,14 @@ public class SistemaCartas {
         }
     }
 
+    public java.util.ArrayList<String> listarCartasDisponiveis() {
+        return baralho.listarCartasDisponiveis();
+    }
+
     // Executa todo o processo de uma carta
     public int executarCarta(Jogador jogador, Tabuleiro tabuleiro) {
+
+        ultimaCartaExecutada = null;
 
         if (jogador == null || tabuleiro == null || !jogador.isAtivo()) {
             return 0;
@@ -94,6 +105,7 @@ public class SistemaCartas {
             return 0;
         }
 
+        ultimaCartaExecutada = carta;
         aplicarEfeitoFinanceiro(jogador, carta);
 
         int movimento = 0;
@@ -109,24 +121,29 @@ public class SistemaCartas {
     }
 
     // Executa uma carta específica durante os testes
-    public void executarCartaManual(Jogador jogador, Tabuleiro tabuleiro, String descricao) {
+    public int executarCartaManual(Jogador jogador, Tabuleiro tabuleiro, String descricao) {
+
+        ultimaCartaExecutada = null;
 
         if (jogador == null || tabuleiro == null || !jogador.isAtivo()) {
-            return;
+            return 0;
         }
 
         Carta carta = baralho.comprarCartaManual(descricao);
 
         if (carta == null) {
-            return;
+            return 0;
         }
 
+        ultimaCartaExecutada = carta;
         aplicarEfeitoFinanceiro(jogador, carta);
 
+        int movimento = carta.getMovimento();
         if (jogador.isAtivo()) {
             aplicarEfeitoMovimento(jogador, carta, tabuleiro);
         }
 
         baralho.descartarCarta(carta);
+        return movimento;
     }
 }

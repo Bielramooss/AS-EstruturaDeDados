@@ -526,9 +526,33 @@ public class Main {
         Tabuleiro tabuleiro = new Tabuleiro();
         tabuleiro.montarTabuleiro(gerenciador.getClubes());
 
-        // Movimentação e dados
+        // Movimentação e dados: permite repetir cenários usando uma semente.
         Movimentacao movimentacao = new Movimentacao();
-        Dados dados = new Dados();
+        java.util.Scanner entrada = new java.util.Scanner(System.in);
+        System.out.println("\n===== CONFIGURAÇÃO DOS DADOS =====");
+        System.out.println("1 - Aleatório");
+        System.out.println("2 - Definir semente para testes");
+        int opcaoSemente = 0;
+        while (opcaoSemente != 1 && opcaoSemente != 2) {
+            System.out.print("Escolha: ");
+            if (entrada.hasNextInt()) {
+                opcaoSemente = entrada.nextInt();
+            } else {
+                entrada.nextLine();
+            }
+        }
+        Dados dados;
+        if (opcaoSemente == 2) {
+            System.out.print("Informe a semente numérica: ");
+            while (!entrada.hasNextLong()) {
+                System.out.print("Digite uma semente numérica: ");
+                entrada.nextLine();
+            }
+            dados = new Dados(entrada.nextLong());
+        } else {
+            dados = new Dados();
+        }
+        entrada.nextLine();
 
         // Preparação das cartas
         Baralho baralho = new Baralho();
@@ -559,7 +583,8 @@ public class Main {
                 movimentacao,
                 sistemaClubes,
                 sistemaCartas,
-                historico
+                historico,
+                entrada
         );
 
         // Exibe o tabuleiro
