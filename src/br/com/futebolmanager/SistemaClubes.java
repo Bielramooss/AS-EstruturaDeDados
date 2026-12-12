@@ -84,12 +84,13 @@ public class SistemaClubes {
             return true;
         }
 
-        clube.aumentarMultiplicador();
-
         if (clube.estaDisponivel()) {
             System.out.println("Clube pertence ao Banco. Nenhuma taxa cobrada.");
             return true;
         }
+
+        // O multiplicador só aumenta quando existe proprietário e a taxa será cobrada.
+        clube.aumentarMultiplicador();
 
         Jogador proprietario = clube.getProprietario();
 
