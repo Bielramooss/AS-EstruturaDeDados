@@ -132,8 +132,23 @@ public class SistemaPartida {
 
                 case "Sorte ou Revés":
 
-                    int movimentoCarta =
-                            sistemaCartas.executarCarta(jogador, tabuleiro);
+                    int movimentoCarta;
+                    if (modoTeste) {
+                        ArrayList<String> cartas = sistemaCartas.listarCartasDisponiveis();
+                        if (cartas.isEmpty()) {
+                            System.out.println("Não há cartas disponíveis.");
+                            return "Não havia cartas disponíveis.";
+                        }
+                        System.out.println("Escolha uma carta para o teste:");
+                        for (int i = 0; i < cartas.size(); i++) {
+                            System.out.println((i + 1) + " - " + cartas.get(i));
+                        }
+                        int escolha = lerValorEntre("Número da carta: ", 1, cartas.size());
+                        movimentoCarta = sistemaCartas.executarCartaManual(
+                                jogador, tabuleiro, cartas.get(escolha - 1));
+                    } else {
+                        movimentoCarta = sistemaCartas.executarCarta(jogador, tabuleiro);
+                    }
 
                     if (jogador.isAtivo() && movimentoCarta != 0) {
                         executarEfeitoCasaSemCarta(jogador);
@@ -439,7 +454,7 @@ public class SistemaPartida {
     }
 
     private void configurarModoPartida() {
-        System.out.println("\\n===== CONFIGURAÇÃO DA PARTIDA =====");
+        System.out.println("\n===== CONFIGURAÇÃO DA PARTIDA =====");
         System.out.println("1 - Modo normal (decisões manuais e dados aleatórios)");
         System.out.println("2 - Modo automático (computador decide compras)");
         System.out.println("3 - Modo teste (informar manualmente os dados)");
