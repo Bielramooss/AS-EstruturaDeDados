@@ -89,7 +89,7 @@ public class SistemaPartida {
 
         // A partida termina após todos jogarem a última rodada
         return rodadaAtual >= LIMITE_RODADAS
-                && indiceJogadorAtual == 0;
+                && indiceJogadorAtual >= gerenciador.getJogadores().size();
     }
 
 
@@ -158,11 +158,18 @@ public class SistemaPartida {
                         movimentoCarta = sistemaCartas.executarCarta(jogador, tabuleiro);
                     }
 
+                    Carta cartaExecutada = sistemaCartas.getUltimaCartaExecutada();
+                    if (cartaExecutada == null) {
+                        return "Não foi possível comprar uma carta.";
+                    }
+
                     if (jogador.isAtivo() && movimentoCarta != 0) {
                         executarEfeitoCasaSemCarta(jogador);
                     }
 
-                    return "Comprou uma carta de Sorte ou Revés.";
+                    return "Carta: " + cartaExecutada.getDescricao()
+                            + " (valor: R$ " + cartaExecutada.getValor()
+                            + ", movimento: " + cartaExecutada.getMovimento() + " casas).";
 
                 case "Folha Salarial":
                     sistemaClubes.pagarFolhaSalarial(jogador);
@@ -242,9 +249,9 @@ public class SistemaPartida {
         System.out.println(jogador.getNome()
                 + " avançou " + resultado + " casas.");
 
-        movimentacao.avancar(jogador, resultado);
-
         double saldoAntes = jogador.getSaldo();
+
+        movimentacao.avancar(jogador, resultado);
 
         String efeito = executarEfeitoCasa(jogador);
 
