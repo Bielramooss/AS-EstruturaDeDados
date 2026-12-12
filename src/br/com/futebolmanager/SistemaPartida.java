@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 public class SistemaPartida {
 
-    private Scanner scanner = new Scanner(System.in);
+    private Scanner scanner;
 
     private GerenciadorCadastro gerenciador;
     private Tabuleiro tabuleiro;
@@ -24,7 +24,15 @@ public class SistemaPartida {
 
     public SistemaPartida(GerenciadorCadastro gerenciador, Tabuleiro tabuleiro, Dados dados, Movimentacao movimentacao,
                           SistemaClubes sistemaClubes, SistemaCartas sistemaCartas, FilaHistorico historico) {
+        this(gerenciador, tabuleiro, dados, movimentacao, sistemaClubes,
+                sistemaCartas, historico, new Scanner(System.in));
+    }
 
+    public SistemaPartida(GerenciadorCadastro gerenciador, Tabuleiro tabuleiro, Dados dados, Movimentacao movimentacao,
+                          SistemaClubes sistemaClubes, SistemaCartas sistemaCartas, FilaHistorico historico,
+                          Scanner scanner) {
+
+        this.scanner = scanner;
         this.gerenciador = gerenciador;
         this.tabuleiro = tabuleiro;
         this.dados = dados;
