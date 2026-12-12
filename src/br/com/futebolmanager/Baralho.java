@@ -41,6 +41,13 @@ public class Baralho {
         return descarte.getQuantidade();
     }
 
+    public ArrayList<String> listarCartasDisponiveis() {
+        if (cartas.estaVazia()) {
+            reporBaralho();
+        }
+        return cartas.listarDescricoes();
+    }
+
     public boolean baralhoVazio() {
         return cartas.estaVazia();
     }
