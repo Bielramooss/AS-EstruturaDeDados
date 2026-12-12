@@ -583,7 +583,8 @@ public class Main {
                 movimentacao,
                 sistemaClubes,
                 sistemaCartas,
-                historico
+                historico,
+                entrada
         );
 
         // Exibe o tabuleiro
