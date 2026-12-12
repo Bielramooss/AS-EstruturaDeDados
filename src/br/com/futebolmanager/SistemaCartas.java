@@ -81,6 +81,10 @@ public class SistemaCartas {
         }
     }
 
+    public java.util.ArrayList<String> listarCartasDisponiveis() {
+        return baralho.listarCartasDisponiveis();
+    }
+
     // Executa todo o processo de uma carta
     public int executarCarta(Jogador jogador, Tabuleiro tabuleiro) {
 
