@@ -1,5 +1,7 @@
 package br.com.futebolmanager;
 
+import java.util.ArrayList;
+
 public class PilhaCartas {
 
     private class No {
@@ -64,6 +66,17 @@ public class PilhaCartas {
         }
 
         return topo.carta;
+    }
+
+    // Retorna as descrições sem alterar a pilha.
+    public ArrayList<String> listarDescricoes() {
+        ArrayList<String> descricoes = new ArrayList<>();
+        No atual = topo;
+        while (atual != null) {
+            descricoes.add(atual.carta.getDescricao());
+            atual = atual.proximo;
+        }
+        return descricoes;
     }
 
     // Retira uma carta específica pela descrição
